@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS node
+FROM node:26-bookworm-slim AS node
 
 RUN mkdir -p /opt/gnu-tar/lib && cp /usr/bin/tar /opt/gnu-tar/tar && \
     cp -L /lib/*/libacl.so.1 /lib/*/libselinux.so.1 /lib/*/libpcre2-8.so.0 /opt/gnu-tar/lib/
@@ -6,11 +6,13 @@ RUN mkdir -p /opt/gnu-tar/lib && cp /usr/bin/tar /opt/gnu-tar/tar && \
 FROM ghcr.io/rentany/php-base:php8.5
 
 LABEL org.opencontainers.image.source="https://github.com/rentany/php-base" \
-      org.opencontainers.image.description="PHP 8.5 CI tools for rentany: SQLite, Imagick, Node 22, Composer, GitHub CLI, ShellCheck and the AWS CLI"
+      org.opencontainers.image.description="PHP 8.5 CI tools for rentany: SQLite, Imagick, Node 26, Composer, GitHub CLI, ShellCheck and the AWS CLI"
 
 # Upgrade the frozen runtime libraries before adding packages from rolling Wolfi.
+# libatomic: Node's official builds link against it from 26 on, both the one copied below and
+# the one actions/setup-node installs.
 RUN apk upgrade --no-cache && apk add --no-cache \
-    php-8.5-pdo_sqlite php-8.5-imagick gh jq zstd aws-cli-2
+    php-8.5-pdo_sqlite php-8.5-imagick gh jq zstd aws-cli-2 libatomic
 
 # Pest loads the entire suite before starting workers; PHP's 128M default is too small.
 RUN printf 'memory_limit=512M\n' > /etc/php/conf.d/99-ci.ini

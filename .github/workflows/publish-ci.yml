@@ -49,7 +49,7 @@ jobs:
             php -r '\''exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 5 ? 0 : 1);'\''
             php -r '\''new PDO("sqlite::memory:");'\''
             php -r '\''$image = new Imagick(); $image->newImage(2, 2, "white");'\''
-            node -e '\''if (process.versions.node.split(".")[0] !== "22") process.exit(1);'\''
+            node -e '\''if (process.versions.node.split(".")[0] !== "26") process.exit(1);'\''
             composer --version
             npm --version
             gh --version
